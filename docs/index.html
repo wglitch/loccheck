@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loccheck</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true">∿</span><strong>Loccheck</strong><span class="privacy">Lokal analys</span></header>
+  <main>
+    <div class="intro">
+      <div><h1>Videoanalys</h1><p>Granska inspelningens ljud över tid och frekvens.</p></div>
+      <button id="demo" class="secondary">Visa demo</button>
+    </div>
+    <section class="source" id="drop" aria-labelledby="source-title">
+      <div><h2 id="source-title">Inspelning</h2><p id="file-name">Dra hit en video eller ljudfil</p></div>
+      <div class="file-actions">
+        <label class="upload">Välj video<input id="file" type="file" accept="video/*,.mov,.mkv"></label>
+        <label class="upload">Välj ljudfil<input id="audio-file" type="file"></label>
+      </div>
+    </section>
+    <video id="media" controls playsinline hidden></video>
+    <p id="status" role="status" aria-live="polite">Filen stannar i webbläsaren.</p>
+    <details class="panel saab-panel">
+      <summary>Platssökning med flygspår</summary>
+      <div hidden>
+        <label>Inspelning <select id="flight-case">
+          <option value="own">Egna flygspår</option>
+          <option value="example" disabled hidden>Exempel · Saab och VistaJet kl. 16.40</option>
+        </select></label>
+      </div>
+      <div id="flight-own">
+        <fieldset class="flight-fields">
+          <legend>Plats och tid</legend>
+          <div class="fields">
+            <label>Latitud <input id="flight-latitude" type="number" step="any" min="-84" max="84"></label>
+            <label>Longitud <input id="flight-longitude" type="number" step="any" min="-180" max="180"></label>
+            <label>Kartbredd (km) <input id="flight-width" type="number" min="1" max="100" value="24"></label>
+            <label>Mikrofonhöjd över havet (m) <input id="flight-height" type="number" value="0"></label>
+          </div>
+          <div class="fields">
+            <label>Tidigaste möjliga inspelningsstart <input id="flight-start" type="datetime-local" step="1"></label>
+            <label>Tidszon <select id="flight-zone"><option value="local">Enhetens tid</option><option value="utc">UTC</option></select></label>
+            <label>Startfönster framåt (s) <input id="flight-window" type="number" min="0" value="59"></label>
+          </div>
+        </fieldset>
+        <fieldset class="flight-fields">
+          <legend>Flygspår 1</legend>
+          <label>Välj ADS‑B-spår <input id="flight-file-1" type="file" accept=".json,.csv,application/json,text/csv"></label>
+          <label>Sparat tonspår <select id="flight-profile-1" disabled><option value="">Ställ in manuellt</option></select></label>
+          <div class="fields">
+            <label>Tonspår <select id="flight-signal-1"><option value="saab">Grundton och övertoner</option><option value="vista">Enskild ton</option></select></label>
+            <label>Ljud från <input id="flight-from-1" class="flight-clip-time" value="0" aria-describedby="flight-time-hint"></label>
+            <label>Ljud till <input id="flight-to-1" class="flight-clip-time" value="60" aria-describedby="flight-time-hint"></label>
+            <label>Från (Hz) <input id="flight-low-1" type="number" min="20" value="55"></label>
+            <label>Till (Hz) <input id="flight-high-1" type="number" min="25" value="150"></label>
+          </div>
+          <p id="flight-time-hint">Ange tiden i klippet i sekunder eller som min:sek. 1:10 är 70 sekunder.</p>
+        </fieldset>
+        <details class="case-curves">
+          <summary>Lägg till ett andra flygspår</summary>
+          <fieldset class="flight-fields">
+            <legend>Flygspår 2</legend>
+            <label>Välj ADS‑B-spår <input id="flight-file-2" type="file" accept=".json,.csv,application/json,text/csv"></label>
+            <label>Sparat tonspår <select id="flight-profile-2" disabled><option value="">Ställ in manuellt</option></select></label>
+            <div class="fields">
+              <label>Tonspår <select id="flight-signal-2"><option value="vista">Enskild ton</option><option value="saab">Grundton och övertoner</option></select></label>
+              <label>Ljud från <input id="flight-from-2" class="flight-clip-time" value="0" aria-describedby="flight-time-hint"></label>
+              <label>Ljud till <input id="flight-to-2" class="flight-clip-time" value="60" aria-describedby="flight-time-hint"></label>
+              <label>Från (Hz) <input id="flight-low-2" type="number" min="20" value="500"></label>
+              <label>Till (Hz) <input id="flight-high-2" type="number" min="25" value="1000"></label>
+            </div>
+          </fieldset>
+        </details>
+        <p><a class="flight-search-link" href="./flight-search.html" target="_blank" rel="noopener">Hitta och spara ett flygspår</a></p>
+        <p>Spårformat är ADSB.lol/readsb och OpenSky (JSON) samt CSV. Frekvensgränserna gäller bandet du ser i spektrogrammet. Vid övertoner anger du bandet för grundtonen.</p>
+        <button id="flight-run" disabled>Sök med importerade spår</button>
+      </div>
+      <div id="flight-example" hidden>
+        <p>För minutklippet den 16 december 2026 omkring kl. 16.40. Sökningen testar ett område på 24 × 24 km runt den blå markören.</p>
+        <details class="saab-settings">
+          <summary>Sökinställningar</summary>
+          <div class="fields">
+            <label>Ljud från (s) <input id="saab-clip-start" type="number" min="0" step="0.1" value="0"></label>
+            <label>Ljud till (s) <input id="saab-clip-end" type="number" min="0" step="0.1" value="60"></label>
+            <label>Tidigaste startsekund <input id="saab-first-second" type="number" min="0" max="59" value="0"></label>
+            <label>Senaste startsekund <input id="saab-last-second" type="number" min="0" max="59" value="59"></label>
+          </div>
+          <div class="fields">
+            <label>VistaJet-tjut från (s) <input id="vista-clip-start" type="number" min="0" step="0.1" value="15"></label>
+            <label>VistaJet-band från (Hz) <input id="vista-low" type="number" min="40" max="1580" value="550"></label>
+            <label>VistaJet-band till (Hz) <input id="vista-high" type="number" min="60" max="1600" value="930"></label>
+          </div>
+        </details>
+        <div class="fields">
+          <button id="saab-run-pair" disabled>Sök med båda planen</button>
+          <button id="saab-run" disabled>Sök med Saab-spåret</button>
+        </div>
+      </div>
+      <button id="saab-cancel" hidden>Avbryt platssökning</button>
+      <p id="saab-status" role="status">Öppna klippet för att börja.</p>
+      <progress id="saab-progress" aria-label="Platssökningens framsteg" hidden></progress>
+      <div id="saab-results" hidden>
+        <ul id="saab-scores" aria-label="Bästa poäng per sökning"></ul>
+        <p id="saab-outcome"></p>
+        <p id="flight-checks" hidden></p>
+        <div class="fields">
+          <label>Visa på kartan
+            <select id="saab-map-run"></select>
+          </label>
+          <button id="saab-best">Välj bästa rutan</button>
+          <button id="saab-center">Välj blå markören</button>
+          <button id="flight-tiles-button" hidden>Visa kartbakgrund</button>
+        </div>
+        <div class="saab-results-layout">
+          <div class="saab-map-panel">
+            <div class="saab-map">
+              <img id="flight-example-map" width="820" height="820" alt="" loading="lazy">
+              <div id="flight-tiles" aria-hidden="true" hidden></div>
+              <canvas id="saab-map" tabindex="0" aria-label="Platskarta. Klicka på en ruta eller använd piltangenterna för att välja en plats."></canvas>
+            </div>
+            <p class="saab-map-key">Mörkare färg visar högre poäng. Orange markerar bästa rutan, blått områdets mitt och streckat visar flygbanan. <a id="flight-attribution" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
+            <p id="saab-selected" role="status"></p>
+          </div>
+          <div class="saab-spectra">
+            <label id="saab-signal-label" hidden>Visa tonspår <select id="saab-signal">
+              <option value="0">Saab · grundton och övertoner</option>
+              <option value="1" selected>VistaJet · tjut</option>
+            </select></label>
+            <figure>
+              <figcaption>Originalets tonband</figcaption>
+              <canvas id="saab-original" role="img" aria-label="Spektrogram före Dopplerkorrigering"></canvas>
+            </figure>
+            <figure>
+              <figcaption>Dopplerkorrigerade tonband</figcaption>
+              <canvas id="saab-corrected" role="img" aria-label="Spektrogram korrigerat för vald plats och tid"></canvas>
+            </figure>
+            <p>De streckade linjerna visar modellens toner vid den valda platsen och starttiden.</p>
+            <p id="saab-profile-legend" hidden>Turkosa punkter är din sparade tonprofil. I den korrigerade vyn kan du se hur rak den blir.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+    <section id="scan-panel" class="panel scan-panel" aria-labelledby="scan-title" hidden>
+      <div class="toolbar">
+        <h2 id="scan-title">Automatisk helklippsanalys</h2>
+        <button id="scan-button">Sök i hela klippet</button>
+      </div>
+      <p id="scan-status" role="status" aria-live="polite"></p>
+      <progress id="scan-progress" aria-label="Analysens framsteg" hidden></progress>
+      <ol id="scan-results" aria-label="Föreslagna spår"></ol>
+    </section>
+    <section class="panel" aria-labelledby="plot-title">
+      <div id="plot-workspace">
+        <div class="toolbar">
+          <h2 id="plot-title">Spektrogram</h2>
+          <div class="fields">
+            <label>Analys <select id="window"><option value="1024">Tidsdetalj</option><option value="16384" selected>Frekvensdetalj</option></select></label>
+            <label>Visa upp till <select id="band"><option value="75">75 Hz</option><option value="100">100 Hz</option><option value="150">150 Hz</option><option value="300">300 Hz</option><option value="600" selected>600 Hz</option><option value="1000">1 000 Hz</option><option value="2000">2 000 Hz</option></select></label>
+            <label>Färgskala <select id="scale"><option value="absolute">Nivå</option><option value="contrast" selected>Lokal kontrast</option><option value="both">Nivå och lokal kontrast</option></select></label>
+            <button id="plot-expand" type="button" aria-haspopup="dialog">Stor vy</button>
+          </div>
+        </div>
+        <div class="spectrum-charts">
+          <p id="level-label" hidden>Nivå</p>
+          <div class="chart">
+            <canvas id="plot" tabindex="0" aria-describedby="track-status" aria-label="Spektrogram. Klicka för att hoppa i tiden eller använd vänster och höger pil."></canvas>
+            <div class="playhead" hidden></div>
+            <div id="empty">Öppna en inspelning eller prova demon</div>
+          </div>
+          <div id="contrast-view" hidden>
+            <p>Lokal kontrast</p>
+            <div class="chart">
+              <canvas id="plot-contrast" tabindex="0" aria-describedby="track-status" aria-label="Spektrogram med lokal kontrast. Delar tid och markeringar med nivåvyn."></canvas>
+              <div class="playhead" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="below"><output id="readout">Tid · Frekvens · Nivå</output><div class="legend"><span>Svag</span><i></i><span>Stark</span></div></div>
+        <div class="timeline">
+          <label>Tidszoom <select id="zoom"><option value="1">Hela klippet</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option><option value="32">32×</option></select></label>
+          <label class="pan">Förskjutning <input id="pan" type="range" min="0" max="1000" value="0" disabled></label>
+        </div>
+        <div class="track-tools">
+          <div class="fields">
+            <button id="track-lock" disabled aria-pressed="false">Markera vid spelmarkören</button>
+            <button id="track-change-time" hidden>Byt tid</button>
+            <button id="track-add" disabled>Nytt tonspår</button>
+            <button id="track-finish" disabled>Spara spår</button>
+            <button id="track-undo" disabled>Ångra</button>
+          </div>
+          <p id="track-status" role="status">Öppna en inspelning för att markera tonspår.</p>
+        </div>
+      </div>
+      <dialog id="plot-dialog" aria-labelledby="plot-title"></dialog>
+      <div class="tone-search">
+        <button id="guide-track" disabled>Följ ett stråk</button>
+        <button id="guide-accept" hidden>Spara stråket</button>
+        <button id="guide-cancel" hidden>Avbryt markering</button>
+        <button id="tone-search" disabled>Hitta gemensamma tonspår</button>
+        <label class="upload template-upload">Läs in flygkurva<input type="file" id="tone-template" accept=".json,application/json"></label>
+        <button id="tone-unload" hidden>Ta bort flygkurva</button>
+        <button id="tone-clear" hidden>Rensa förslag</button>
+      </div>
+      <details class="case-curves" id="pair-panel" hidden>
+        <summary>Jämför Saab och VistaJet med gemensam starttid</summary>
+        <div class="pair-fields">
+          <fieldset>
+            <legend>Saab SCT263 · grundton</legend>
+            <label>Från (s) <input id="pair-saab-start" type="number" min="0" value="0"></label>
+            <label>Till (s) <input id="pair-saab-end" type="number" min="0" value="40"></label>
+            <label>Lägst (Hz) <input id="pair-saab-low" type="number" min="20" value="65"></label>
+            <label>Högst (Hz) <input id="pair-saab-high" type="number" max="600" value="110"></label>
+          </fieldset>
+          <fieldset>
+            <legend>VistaJet VJT453 · tjut</legend>
+            <label>Från (s) <input id="pair-vista-start" type="number" min="0" value="15"></label>
+            <label>Till (s) <input id="pair-vista-end" type="number" min="0" value="60"></label>
+            <label>Lägst (Hz) <input id="pair-vista-low" type="number" min="20" value="570"></label>
+            <label>Högst (Hz) <input id="pair-vista-high" type="number" max="1900" value="880"></label>
+          </fieldset>
+        </div>
+        <div class="fields">
+          <label>Välj starttid från <select id="pair-mode"><option value="saab">Saab, testa sedan VistaJet</option><option value="joint">Båda spåren tillsammans</option></select></label>
+          <button id="pair-run" disabled>Kör jämförelse</button>
+        </div>
+        <p id="pair-status" role="status"></p>
+        <div id="pair-results" hidden>
+          <div class="fields">
+            <button id="pair-show-saab">Visa Saab</button>
+            <button id="pair-show-vista">Visa VistaJet med gemensam tid</button>
+            <button id="pair-show-free">Visa VistaJet med fri tid</button>
+          </div>
+          <p>Streckat visar modellen. Heldraget visar lokala toppar som stöder den.</p>
+        </div>
+      </details>
+      <p id="tone-status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel track-panel" aria-labelledby="track-title">
+      <h2 id="track-title">Jämför tonspår</h2>
+      <div class="fields">
+        <button id="profile-export" disabled>Exportera tonprofiler</button>
+        <label>Läs in tonprofiler <input id="profile-import" type="file" accept=".json,application/json" disabled></label>
+      </div>
+      <p id="profile-status" role="status"></p>
+      <div class="track-options">
+        <label>Tolerans <select id="track-tolerance"><option value="1">1 %</option><option value="2">2 %</option><option value="3" selected>3 %</option><option value="5">5 %</option><option value="8">8 %</option></select></label>
+        <label id="track-group-label" hidden>Visa grupp <select id="track-group"></select></label>
+      </div>
+      <div id="track-result" hidden>
+        <canvas id="track-plot" role="img" aria-label="Normaliserade tonspår med gemensam kurva och standardavvikelse"></canvas>
+        <p id="track-summary"></p>
+        <ul id="track-legend" class="track-legend"><li>Tonspår</li><li>Medelkurva</li><li>±1 standardavvikelse</li></ul>
+      </div>
+    </section>
+    <footer>Analysen visar signaler i ljudspåret. Svaga toner och avbrott kan granskas manuellt.</footer>
+  </main>
+</body>
+</html>

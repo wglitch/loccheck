@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hitta flygspår · Loccheck</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./flight-search.js"></script>
+  <style>
+    main{max-width:680px} h1{margin-bottom:20px} section+section{margin-top:14px}
+    form{margin-top:12px} form label{display:grid;gap:4px} form input{max-width:100%;font:inherit;padding:8px;
+      background:#23263a;color:inherit;border:1px solid var(--line);border-radius:8px}
+    form .fields{align-items:end} a{color:var(--accent)} section p{margin:8px 0}
+    #archive-link,#flight-history-link:not([hidden]){display:inline-block;margin-top:8px}
+  </style>
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true">∿</span><strong>Loccheck</strong><a class="privacy" href="./">Till analysen</a></header>
+  <main>
+    <h1>Hitta flygspår</h1>
+    <section class="panel">
+      <h2>1. Hitta flygplanets registrering</h2>
+      <p>Öppna flyghistoriken och kopiera registreringen från rätt datum.</p>
+      <form id="lookup-flight">
+        <div class="fields">
+          <label>Flygnummer (IATA) <input id="flight-number" placeholder="MS760" required maxlength="8"></label>
+          <button>Sök flygnummer</button>
+        </div>
+      </form>
+      <p id="flight-message" role="status"></p>
+      <a id="flight-history-link" target="_blank" rel="noopener" hidden>Öppna flyghistoriken på Flightradar24</a>
+    </section>
+    <section class="panel">
+      <h2>2. Hitta spårfilen</h2>
+      <form id="lookup-track">
+        <div class="fields">
+          <label>Registrering eller hexkod <input id="aircraft" placeholder="SU-GEJ eller 0101ba" required maxlength="24"></label>
+          <label>Arkivdatum (UTC) <input id="archive-date" type="date" required></label>
+          <button id="find-track">Hitta spårfil</button>
+        </div>
+      </form>
+      <p id="track-message" role="status"></p>
+      <div id="archive-result" hidden>
+        <a id="archive-link" target="_blank" rel="noopener">Öppna JSON-spåret i ADSB.lol</a>
+        <p>Om webbläsaren visar JSON i en flik kan du spara filen med Ctrl+S eller ⌘S. Välj den sedan under <strong>Egna flygspår</strong> i Loccheck.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
