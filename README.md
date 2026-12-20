@@ -1,5 +1,7 @@
 # Loccheck
 
+**[Öppna Loccheck](https://wglitch.github.io/loccheck/)**
+
 Statisk webbapp för att granska frekvenser över tid i en inspelning. Dra in en lokal video- eller ljudfil, välj en fil via **Välj video** eller **Välj ljudfil**, eller kör den syntetiska demon. Ljudfilväljaren har inget formatfilter, så WAV-filer kan väljas även om filväljaren saknar rätt typinformation. Filer bearbetas i webbläsaren.
 
 ## Kör lokalt
