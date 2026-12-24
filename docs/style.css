@@ -11,6 +11,7 @@ h1{font-size:clamp(2rem,5vw,3.15rem);letter-spacing:-.06em;line-height:1.12}
 h2{font-size:1.1rem}
 p,footer{color:var(--muted)}
 .intro p{margin-top:7px}
+.live-entry{display:inline-block;padding:8px 11px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:none;background:#23263a}
 .source,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
 .source{margin-top:24px;border-style:dashed}
 .file-actions{display:flex;flex-wrap:wrap;gap:8px}

@@ -3,6 +3,7 @@ import { parseTemplate } from './tone-search.js';
 import { groupTracks, readProfiles, writeProfiles } from './tone-tracks.js';
 import { decodeFileAudio } from './media-audio.js';
 import { setSaabAudio, setSaabProfiles } from './saab-view.js';
+import { readRecording, recordingFilename } from './live/recordings.js';
 
 const byId = (id) => document.getElementById(id);
 const media = byId('media');
@@ -1023,3 +1024,17 @@ for (const canvas of plots) {
 }
 media.addEventListener('timeupdate', updatePlayhead);
 new ResizeObserver(render).observe(plot);
+
+const savedRecording = new URLSearchParams(location.search).get('inspelning');
+if (savedRecording) {
+  const initialSelection = selection;
+  readRecording(savedRecording).then((recording) => {
+    if (selection !== initialSelection) return;
+    if (!recording) throw new Error('Inspelningen saknas.');
+    return openFile(new File([recording.audio], recordingFilename(recording), { type: recording.type }));
+  }).catch(() => {
+    if (selection === initialSelection) {
+      byId('status').textContent = 'Inspelningen kunde inte hämtas från den här webbläsaren. Öppna ljudfilen direkt om du har sparat en kopia.';
+    }
+  });
+}

@@ -18,6 +18,8 @@ Lägg projektet i ett GitHub-repo som heter `loccheck`. Välj **Settings → Pag
 
 ## Analys
 
+**Spektrogram live** använder mikrofonen och visar frekvensnivåerna bredvid ett rullande spektrogram. **Frys vyn** stannar bilden för granskning. En pågående inspelning fortsätter. Under **Sparade inspelningar** kan du spela upp, hämta ljudfilen eller öppna den i Locchecks analys. Inspelningarna lagras i IndexedDB i webbläsaren som spelade in dem. Mikrofonen kräver behörighet och en sida öppnad via HTTPS eller localhost.
+
 Klicka i spektrogrammet för att söka i inspelningen. Växla mellan tids- och frekvensdetalj, nivå och lokal kontrast samt olika frekvensband. Vid tidszoom används reglaget Förskjutning för att flytta det synliga intervallet.
 
 Analysen använder första ljudkanalen, resamplad till 8 192 Hz. Avkodning beror på webbläsarens formatstöd. Om direkt avkodning av en MOV- eller MP4-fil misslyckas försöker appen läsa ljudet separat från videospåret. FFmpeg 0.12.10 (WebAssembly) används när webbläsaren avvisar ljudet och direkt för filer större än 64 MiB. För stora filer läser FFmpeg källan i delar, vilket minskar minnesbehovet. Avkodaren hämtas från jsDelivr vid behov (cirka 31 MB) och körs i en worker. Inspelningen stannar i webbläsaren. Ljudet avkodas i minnet och spektrogrammet begränsas till 1 200 tidspunkter, så kortare klipp ger tätare tidsprov och fungerar bättre på telefoner.

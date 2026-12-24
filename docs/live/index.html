@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live · Loccheck</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./live.css">
+  <script type="module" src="./live.js"></script>
+</head>
+<body>
+  <header class="live-header">
+    <a class="live-brand" href="../"><span class="mark" aria-hidden="true">∿</span><strong>Loccheck</strong></a>
+    <a class="live-back" href="../">Till analysen</a>
+  </header>
+  <main class="live-main">
+    <div class="live-intro">
+      <h1>Spektrogram live</h1>
+      <p>Se vilka frekvenser mikrofonen fångar just nu och hur de ändras över tid.</p>
+    </div>
+    <section class="panel live-panel" aria-labelledby="live-heading">
+      <div class="live-top">
+        <h2 id="live-heading">Mikrofon</h2>
+        <div class="live-actions">
+          <button id="mic" class="primary">Starta mikrofonen</button>
+          <button id="record" disabled>Spela in</button>
+          <button id="freeze" disabled aria-pressed="false">Frys vyn</button>
+          <span id="record-time" class="record-time" hidden><span aria-hidden="true"></span><time id="elapsed">0:00</time></span>
+        </div>
+      </div>
+      <p id="status-live" role="status">Mikrofonen är av.</p>
+      <div class="live-settings fields">
+        <label>Visa upp till <select id="frequency">
+          <option value="150">150 Hz</option><option value="300" selected>300 Hz</option><option value="600">600 Hz</option><option value="2000">2 000 Hz</option><option value="8000">8 000 Hz</option>
+        </select></label>
+        <label>Historik <select id="history">
+          <option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120">120 s</option>
+        </select></label>
+        <label>Analys <select id="resolution">
+          <option value="8192">Tidsdetalj</option><option value="32768" selected>Frekvensdetalj</option>
+        </select></label>
+        <label>Färgskala <select id="colour">
+          <option value="level">Nivå</option><option value="contrast">Lokal kontrast</option>
+        </select></label>
+      </div>
+      <div class="display-labels" aria-hidden="true"><span>Nivå nu</span><span>Spektrogram</span></div>
+      <canvas id="live-spectrum" role="img" aria-label="Frekvensmätare till vänster och rullande spektrogram till höger. Senaste ljudet visas längs högerkanten."></canvas>
+      <div class="live-bottom"><output id="frequency-readout">Tid · Frekvens · Nivå</output><div class="legend"><span>Svag</span><i></i><span>Stark</span></div></div>
+      <div class="fields pending-save" id="pending-save" hidden>
+        <button id="retry-save">Försök spara igen</button><button id="download-pending">Hämta ljudfilen</button>
+      </div>
+    </section>
+    <section class="panel library" aria-labelledby="library-heading">
+      <div class="live-top">
+        <div><h2 id="library-heading">Sparade inspelningar</h2><p>Inspelningarna lagras i den här webbläsaren.</p></div>
+        <label class="name-field">Namn på nästa inspelning <input id="record-name" placeholder="Valfritt" maxlength="80"></label>
+      </div>
+      <p id="library-status" role="status"></p>
+      <div id="playback" class="playback" hidden><p id="playback-name"></p><audio id="recording-player" controls preload="metadata"></audio></div>
+      <ul id="recordings"></ul>
+    </section>
+  </main>
+</body>
+</html>
